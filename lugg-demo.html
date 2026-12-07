@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lugg Engineering — Operations Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0b;--bg1:#111113;--bg2:#17171a;--bg3:#1d1d21;--bg4:#232328;--bg5:#2a2a30;
+  --border:#27272e;--borderMid:#30303a;
+  --text:#f5f5f6;--textMuted:#9b9ba8;--textDim:#4a4a58;
+  --orange:#f97316;--orangeBg:rgba(249,115,22,.12);--orangeBorder:rgba(249,115,22,.3);--orangeText:#fb923c;
+  --green:#22c55e;--greenBg:rgba(34,197,94,.1);--greenBorder:rgba(34,197,94,.25);--greenText:#4ade80;
+  --red:#ef4444;--redBg:rgba(239,68,68,.1);--redBorder:rgba(239,68,68,.25);--redText:#f87171;
+  --blue:#3b82f6;--blueBg:rgba(59,130,246,.1);--blueBorder:rgba(59,130,246,.25);--blueText:#60a5fa;
+  --amber:#f59e0b;--amberBg:rgba(245,158,11,.1);--amberBorder:rgba(245,158,11,.25);--amberText:#fbbf24;
+  --purple:#a855f7;--purpleBg:rgba(168,85,247,.1);--purpleBorder:rgba(168,85,247,.25);--purpleText:#c084fc;
+  --teal:#14b8a6;--tealBg:rgba(20,184,166,.1);--tealText:#2dd4bf;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden}
+.shell{display:flex;height:100vh}
+/* Sidebar */
+.sidebar{width:216px;min-width:216px;background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:15px 13px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--orange),#dc2626);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.logo-name{font-size:15px;font-weight:900;letter-spacing:-.5px;color:var(--text)}
+.logo-sub{font-size:9px;color:var(--textDim);font-family:var(--mono);margin-top:1px;text-transform:uppercase;letter-spacing:.8px}
+nav{flex:1;padding:8px 7px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.nav-sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.3px;color:var(--textDim);padding:9px 9px 3px}
+.nav-btn{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--textMuted);background:none;border:none;width:100%;text-align:left;transition:all .12s;white-space:nowrap;font-family:'Inter',sans-serif}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--orangeBg);color:var(--orangeText);border-left:2px solid var(--orange);padding-left:7px}
+.nbadge{margin-left:auto;font-size:9px;padding:1px 5px;border-radius:7px;font-family:var(--mono)}
+.sidebar-foot{padding:10px 12px;border-top:1px solid var(--border)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:46px;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0}
+.page-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.content{flex:1;overflow-y:auto;padding:16px}
+/* Chips */
+.chip{font-size:10px;padding:2px 7px;border-radius:7px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.c-orange{background:var(--orangeBg);color:var(--orangeText);border:1px solid var(--orangeBorder)}
+.c-green{background:var(--greenBg);color:var(--greenText);border:1px solid var(--greenBorder)}
+.c-red{background:var(--redBg);color:var(--redText);border:1px solid var(--redBorder)}
+.c-amber{background:var(--amberBg);color:var(--amberText);border:1px solid var(--amberBorder)}
+.c-blue{background:var(--blueBg);color:var(--blueText);border:1px solid var(--blueBorder)}
+.c-purple{background:var(--purpleBg);color:var(--purpleText);border:1px solid var(--purpleBorder)}
+.c-teal{background:var(--tealBg);color:var(--tealText);border:1px solid rgba(20,184,166,.25)}
+.c-gray{background:var(--bg4);color:var(--textMuted);border:1px solid var(--border)}
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.card-header{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.card-body{padding:14px}
+/* Stats */
+.sg{display:grid;gap:10px;margin-bottom:14px}
+.sg5{grid-template-columns:repeat(5,1fr)}
+.sg4{grid-template-columns:repeat(4,1fr)}
+.sg3{grid-template-columns:repeat(3,1fr)}
+.sg2{grid-template-columns:1fr 1fr}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.so::after{background:var(--orange)}.sg2c::after{background:var(--green)}.sr::after{background:var(--red)}.sam::after{background:var(--amber)}.sb::after{background:var(--blue)}.sp::after{background:var(--purple)}
+.s-label{font-size:9.5px;color:var(--textDim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;font-weight:600}
+.s-val{font-size:22px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;line-height:1.1}
+.s-delta{font-size:10.5px;margin-top:3px;color:var(--textMuted)}
+.du{color:var(--greenText)}.dd{color:var(--redText)}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* Inputs */
+.inp{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12px;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:border .12s;width:100%}
+.inp:focus{border-color:var(--orange)}
+.inp::placeholder{color:var(--textDim)}
+select.inp{cursor:pointer}
+.btn{padding:6px 13px;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:'Inter',sans-serif}
+.btn-org{background:var(--orange);color:#fff}.btn-org:hover{background:#ea6c0a}.btn-org:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--textMuted);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-green{background:var(--greenBg);color:var(--greenText);border:1px solid var(--greenBorder)}
+.btn-red{background:var(--redBg);color:var(--redText);border:1px solid var(--redBorder)}
+.btn-sm{padding:4px 9px;font-size:11px}
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:7px 11px;text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--textDim);border-bottom:1px solid var(--border);background:var(--bg3)}
+.tbl td{padding:9px 11px;border-bottom:1px solid rgba(39,39,46,.6)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.018)}
+/* Bar */
+.bar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.bf{height:100%;border-radius:3px;transition:width .6s}
+/* Misc */
+.spinner{width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-pulse{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.logbox{background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.75;padding:10px 12px;overflow-y:auto}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(39,39,46,.5);font-size:12px}
+.mrow:last-child{border-bottom:none}
+.ml{color:var(--textMuted)}.mv{font-family:var(--mono);font-weight:600}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+/* Map placeholder */
+.map-bg{background:var(--bg3);border-radius:7px;position:relative;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:28px 28px;opacity:.4}
+/* Truck icon */
+.truck{font-size:18px;cursor:pointer;transition:transform .2s;user-select:none;position:absolute;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.truck:hover{transform:scale(1.3)}
+/* Zone */
+.zone{position:absolute;border-radius:50%;border:2px dashed;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;pointer-events:none}
+/* API log */
+.api-entry{padding:7px 10px;border-bottom:1px solid var(--border);font-size:11.5px;display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.api-entry:hover{background:rgba(255,255,255,.02)}
+.method{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;flex-shrink:0;margin-top:1px}
+.m-get{background:rgba(34,197,94,.18);color:var(--greenText)}
+.m-post{background:rgba(249,115,22,.18);color:var(--orangeText)}
+.m-put{background:rgba(59,130,246,.18);color:var(--blueText)}
+.m-del{background:rgba(239,68,68,.18);color:var(--redText)}
+/* Timeline */
+.tl-item{display:flex;gap:9px;padding:7px 0}
+.tl-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+/* Score ring */
+.ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.ring-label{position:absolute;font-weight:800;font-family:var(--mono)}
+/* Partner badge */
+.partner{display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;margin-bottom:7px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">🚚</div>
+      <div>
+        <div class="logo-name">Lugg</div>
+        <div class="logo-sub">ops platform</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <div class="nav-sec">Operations</div>
+      <button class="nav-btn active" data-tab="dispatch" onclick="go('dispatch',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Live Dispatch
+        <span class="nbadge c-orange">14 live</span>
+      </button>
+      <button class="nav-btn" data-tab="jobs" onclick="go('jobs',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><path d="M8 7V5a2 2 0 0 0-4 0v2"/></svg>
+        Job Queue
+        <span class="nbadge c-green">3 new</span>
+      </button>
+      <button class="nav-btn" data-tab="routing" onclick="go('routing',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        Dispatch Engine
+      </button>
+      <div class="nav-sec">Platform</div>
+      <button class="nav-btn" data-tab="api" onclick="go('api',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        GraphQL API
+      </button>
+      <button class="nav-btn" data-tab="partners" onclick="go('partners',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Retail Partners
+      </button>
+      <div class="nav-sec">Engineering</div>
+      <button class="nav-btn" data-tab="infra" onclick="go('infra',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Infra & Incidents
+        <span class="nbadge c-red">1 open</span>
+      </button>
+      <button class="nav-btn" data-tab="analytics" onclick="go('analytics',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
+        <div class="dot dot-pulse" style="background:var(--green)"></div>
+        <span style="font-size:11px;color:var(--greenText)">All systems operational</span>
+      </div>
+      <div style="font-size:10px;color:var(--textDim);font-family:var(--mono)">SF · LA · NYC · Chicago</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">
+        Live Dispatch <span class="chip c-orange">14 trucks active</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="chip c-green">Rails · PostGIS · Redis</span>
+        <span class="chip c-gray" style="font-family:var(--mono);font-size:9.5px">GraphQL · Postgres</span>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const TRUCKS = [
+  {id:'T-14',driver:'Marcus R.',status:'en_route',job:'J-2841',eta:8,lat:37.785,lng:-122.418,load:'Couch + 4 boxes',partner:'IKEA',rating:4.9},
+  {id:'T-07',driver:'Dani M.',status:'loading',job:'J-2838',eta:0,lat:37.773,lng:-122.432,load:'King bed frame',partner:'Costco',rating:4.8},
+  {id:'T-22',driver:'Alex K.',status:'available',job:null,eta:0,lat:37.794,lng:-122.408,load:null,partner:null,rating:4.7},
+  {id:'T-03',driver:'Sam T.',status:'en_route',job:'J-2843',eta:14,lat:37.761,lng:-122.445,load:'Dining table set',partner:'Pottery Barn',rating:5.0},
+  {id:'T-19',driver:'Priya L.',status:'available',job:null,eta:0,lat:37.802,lng:-122.425,load:null,partner:null,rating:4.6},
+  {id:'T-11',driver:'James W.',status:'delivering',job:'J-2836',eta:3,lat:37.769,lng:-122.413,load:'Wardrobe',partner:'Restoration Hardware',rating:4.9},
+];
+
+const JOBS = [
+  {id:'J-2847',status:'pending',customer:'Sarah H.',pickup:'2847 Market St',dropoff:'482 Dolores St',items:'Sectional sofa + coffee table',partner:'IKEA',distance:2.1,est_min:28,priority:'high',created:'12:04 PM'},
+  {id:'J-2846',status:'pending',customer:'Tom B.',pickup:'Costco, Colma',dropoff:'118 Castro St',items:'Patio furniture set (6 pieces)',partner:'Costco',distance:7.4,est_min:42,priority:'high',created:'12:01 PM'},
+  {id:'J-2845',status:'pending',customer:'Emily C.',pickup:'Craigslist — 921 Valencia',dropoff:'2200 Lombard St',items:'Vintage dresser',partner:null,distance:3.8,est_min:35,priority:'normal',created:'11:58 AM'},
+  {id:'J-2843',status:'active',customer:'Rachel M.',pickup:'Pottery Barn, Union Square',dropoff:'789 Pacific Ave',items:'Dining table set',partner:'Pottery Barn',distance:1.9,est_min:19,priority:'normal',created:'11:40 AM'},
+  {id:'J-2841',status:'active',customer:'Dev P.',pickup:'IKEA, Emeryville',dropoff:'340 Brannan St',items:'Couch + 4 boxes',partner:'IKEA',distance:5.6,est_min:8,priority:'normal',created:'11:22 AM'},
+  {id:'J-2836',status:'active',customer:'Claire O.',pickup:'Restoration Hardware, Corte Madera',dropoff:'1200 Sacramento St',items:'Wardrobe',partner:'Restoration Hardware',distance:0.8,est_min:3,priority:'normal',created:'10:55 AM'},
+  {id:'J-2831',status:'completed',customer:'Jake R.',pickup:'2nd Ave Furniture',dropoff:'88 King St',items:'2 chairs, bookshelf',partner:null,distance:4.2,est_min:0,priority:'normal',created:'09:30 AM'},
+  {id:'J-2829',status:'completed',customer:'Maria S.',pickup:'IKEA, Emeryville',dropoff:'777 Folsom St',items:'Bed frame + mattress',partner:'IKEA',distance:6.1,est_min:0,priority:'normal',created:'09:12 AM'},
+];
+
+const PARTNERS = [
+  {name:'IKEA',status:'active',jobs_today:34,revenue_today:4820,sla_pct:98.2,avg_eta:31,webhook:'connected',api_ver:'v3'},
+  {name:'Costco',status:'active',jobs_today:19,revenue_today:3240,sla_pct:97.1,avg_eta:38,webhook:'connected',api_ver:'v3'},
+  {name:'Pottery Barn',status:'active',jobs_today:11,revenue_today:2890,sla_pct:99.1,avg_eta:29,webhook:'connected',api_ver:'v2'},
+  {name:'Restoration Hardware',status:'active',jobs_today:8,revenue_today:3140,sla_pct:100,avg_eta:26,webhook:'connected',api_ver:'v3'},
+];
+
+const GQL_QUERIES = [
+  {name:'createJob',type:'mutation',desc:'Creates a new job and immediately attempts dispatch via PostGIS proximity query',latency:'24ms',resp:`{
+  "data": {
+    "createJob": {
+      "id": "J-2847",
+      "status": "pending",
+      "dispatchAttempted": true,
+      "nearestTruck": {
+        "id": "T-22",
+        "driver": "Priya L.",
+        "distanceMiles": 0.8,
+        "etaMinutes": 7
+      },
+      "pickupCoords": {
+        "lat": 37.7694,
+        "lng": -122.4303
+      }
+    }
+  }
+}`},
+  {name:'nearbyTrucks',type:'query',desc:'PostGIS ST_DWithin query — returns trucks within radius, ordered by distance',latency:'11ms',resp:`{
+  "data": {
+    "nearbyTrucks": [
+      {"id":"T-22","driver":"Priya L.","distanceMiles":0.8,"status":"available","rating":4.6},
+      {"id":"T-19","driver":"Priya L.","distanceMiles":1.4,"status":"available","rating":4.7},
+      {"id":"T-14","driver":"Marcus R.","distanceMiles":2.1,"status":"en_route","rating":4.9}
+    ]
+  }
+}`},
+  {name:'updateTruckLocation',type:'mutation',desc:'Called by driver app every 15s — writes lat/lng to PostGIS geometry column',latency:'6ms',resp:`{
+  "data": {
+    "updateTruckLocation": {
+      "id": "T-14",
+      "updatedAt": "2024-12-07T17:08:34Z",
+      "broadcastSent": true
+    }
+  }
+}`},
+  {name:'jobFeed',type:'subscription',desc:'Redis Pub/Sub → WebSocket push — real-time job status changes to customer app',latency:'<1ms',resp:`{
+  "data": {
+    "jobFeed": {
+      "id": "J-2841",
+      "event": "truck_arrived",
+      "truck": {"id":"T-14","driver":"Marcus R."},
+      "timestamp": "2024-12-07T17:08:34Z"
+    }
+  }
+}`},
+];
+
+const DISPATCH_ALGO = [
+  {step:'Incoming job request',detail:'Customer submits job via app — pickup + dropoff coords, item list, partner ID'},
+  {step:'PostGIS proximity search',detail:'ST_DWithin(truck.location, job.pickup_coords, 5 miles) — returns available trucks ordered by ST_Distance'},
+  {step:'Score trucks',detail:'score = 0.4*(1/distance) + 0.3*rating + 0.2*capacity_match + 0.1*recent_completion_rate'},
+  {step:'Soft-lock in Redis',detail:'SETNX truck:{id}:lock {job_id} EX 30 — 30s window for driver to accept, prevents double-dispatch'},
+  {step:'Push notification',detail:'Driver push via APNs/FCM. If no accept in 30s: release lock, next truck in ranked list'},
+  {step:'Job confirmed',detail:'Lock promoted to committed. Postgres job record updated. Partner webhook fired. Customer ETA pushed.'},
+];
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const fmtN = n => n>=1000?(n/1000).toFixed(1)+'k':String(n);
+const statusChip = s => {
+  const m={pending:'c-amber',active:'c-green',en_route:'c-orange',loading:'c-blue',available:'c-teal',delivering:'c-purple',completed:'c-gray',failed:'c-red'};
+  return `<span class="chip ${m[s]||'c-gray'}">${s.replace('_',' ')}</span>`;
+};
+function ring(val,color,size=60,stroke=6){
+  const r=(size-stroke*2)/2,c=2*Math.PI*r,fill=c*(val/100);
+  return `<div class="ring-wrap" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg4)" stroke-width="${stroke}"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-dasharray="${fill} ${c}" stroke-linecap="round"/>
+    </svg>
+    <div class="ring-label" style="font-size:${size>50?13:10}px;color:${color}">${Math.round(val)}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════
+const TAB_META={
+  dispatch:{title:'Live Dispatch',chip:'14 trucks active',cls:'c-orange'},
+  jobs:{title:'Job Queue',chip:'8 jobs today',cls:'c-green'},
+  routing:{title:'Dispatch Engine',chip:'PostGIS + Redis',cls:'c-blue'},
+  api:{title:'GraphQL API Explorer',chip:'4 operations',cls:'c-purple'},
+  partners:{title:'Retail Partners',chip:'4 integrated',cls:'c-teal'},
+  infra:{title:'Infra & Incidents',chip:'1 open',cls:'c-red'},
+  analytics:{title:'Analytics',chip:'Today',cls:'c-orange'},
+};
+let runnerInterval=null;
+function go(tab,btn){
+  if(runnerInterval){clearInterval(runnerInterval);runnerInterval=null;}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const m=TAB_META[tab];
+  $('page-title').innerHTML=`${m.title} <span class="chip ${m.cls}">${m.chip}</span>`;
+  ({dispatch,jobs,routing,api,partners,infra,analytics})[tab]();
+}
+
+// ═══════════════════════════════════════════════════════
+// DISPATCH — live map
+// ═══════════════════════════════════════════════════════
+let selectedTruck=null;
+function dispatch(){
+  $('content').innerHTML=`
+  <div class="sg sg4">
+    <div class="stat so"><div class="s-label">Active trucks</div><div class="s-val" style="color:var(--orangeText)">14</div><div class="s-delta du">↑ 2 since 11am</div></div>
+    <div class="stat sg2c"><div class="s-label">Jobs in progress</div><div class="s-val" style="color:var(--greenText)">3</div><div class="s-delta">+9 queued</div></div>
+    <div class="stat sb"><div class="s-label">Avg ETA</div><div class="s-val" style="color:var(--blueText)">11m</div><div class="s-delta du">↓ 3m vs yesterday</div></div>
+    <div class="stat sam"><div class="s-label">Dispatch rate</div><div class="s-val" style="color:var(--amberText)">94%</div><div class="s-delta">accepted in &lt;30s</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <!-- Map -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header">
+          <div class="card-title"><div class="dot dot-pulse" style="background:var(--orange)"></div>Live Map — San Francisco</div>
+          <span class="chip c-gray" style="font-family:var(--mono);font-size:9.5px">PostGIS · 15s refresh</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="map-bg" style="height:300px" id="map-wrap">
+            <div class="map-grid"></div>
+            <!-- Zones -->
+            <div class="zone" style="width:120px;height:120px;top:30px;left:60px;border-color:rgba(249,115,22,.4);color:var(--orangeText);background:rgba(249,115,22,.05)">SoMa</div>
+            <div class="zone" style="width:90px;height:90px;top:120px;right:50px;border-color:rgba(34,197,94,.35);color:var(--greenText);background:rgba(34,197,94,.05)">Mission</div>
+            <div class="zone" style="width:80px;height:80px;bottom:20px;left:40px;border-color:rgba(59,130,246,.35);color:var(--blueText);background:rgba(59,130,246,.05)">Castro</div>
+            <!-- Trucks rendered via JS -->
+            <div id="map-trucks"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Truck detail -->
+      <div class="card" id="truck-detail" style="display:none">
+        <div class="card-header"><div class="card-title" id="td-title">Truck detail</div></div>
+        <div class="card-body" id="td-body"></div>
+      </div>
+    </div>
+    <div>
+      <!-- Fleet list -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Fleet status</div>
+          <button class="btn btn-org btn-sm" onclick="showAssignModal()">+ Assign job</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Truck</th><th>Driver</th><th>Status</th><th>ETA</th><th></th></tr></thead>
+          <tbody>
+          ${TRUCKS.map(t=>`
+          <tr id="trow-${t.id}">
+            <td style="font-family:var(--mono);font-weight:700;font-size:11.5px">${t.id}</td>
+            <td style="font-size:11.5px">${t.driver}</td>
+            <td>${statusChip(t.status)}</td>
+            <td style="font-family:var(--mono);font-size:11.5px;color:var(--textMuted)">${t.status==='available'?'—':t.eta+'m'}</td>
+            <td><button class="btn btn-ghost btn-sm" onclick="selectTruck('${t.id}')">View</button></td>
+          </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+  renderMapTrucks();
+  startDispatchLive();
+}
+function renderMapTrucks(){
+  const wrap=$('map-trucks'); if(!wrap) return;
+  wrap.innerHTML='';
+  // Map bounding box ~37.755-37.810 lat, -122.450 to -122.400 lng
+  TRUCKS.forEach(t=>{
+    const pct_x=((t.lng-(-122.450))/0.050)*100;
+    const pct_y=((37.810-t.lat)/0.055)*100;
+    const emoji=t.status==='available'?'🟢🚚':t.status==='en_route'?'🔶🚚':'🔵🚚';
+    const d=document.createElement('div');
+    d.className='truck';
+    d.style.left=Math.max(5,Math.min(90,pct_x))+'%';
+    d.style.top=Math.max(5,Math.min(90,pct_y))+'%';
+    d.textContent='🚚';
+    d.style.color=t.status==='available'?'var(--greenText)':t.status==='en_route'?'var(--orangeText)':'var(--blueText)';
+    d.title=`${t.id} — ${t.driver}`;
+    d.onclick=()=>selectTruck(t.id);
+    wrap.appendChild(d);
+  });
+}
+function selectTruck(id){
+  selectedTruck=id;
+  const t=TRUCKS.find(x=>x.id===id);
+  const detail=$('truck-detail'); if(!detail) return;
+  detail.style.display='block';
+  $('td-title').innerHTML=`${t.id} — ${t.driver} ${statusChip(t.status)}`;
+  $('td-body').innerHTML=`
+  <div class="sg sg2" style="margin:0">
+    <div class="mrow" style="border-bottom:1px solid var(--border)"><span class="ml">Job</span><span class="mv">${t.job||'—'}</span></div>
+    <div class="mrow"><span class="ml">Load</span><span class="mv" style="font-size:11px">${t.load||'—'}</span></div>
+    <div class="mrow"><span class="ml">Partner</span><span class="mv">${t.partner||'Self-serve'}</span></div>
+    <div class="mrow"><span class="ml">ETA</span><span class="mv">${t.status==='available'?'—':t.eta+'m'}</span></div>
+    <div class="mrow"><span class="ml">Rating</span><span class="mv">⭐ ${t.rating}</span></div>
+    <div class="mrow" style="border-bottom:none"><span class="ml">Coords</span><span class="mv" style="font-size:10px">${t.lat}, ${t.lng}</span></div>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:10px">
+    <button class="btn btn-ghost btn-sm" onclick="alert('Opening driver comms…')">Message driver</button>
+    ${t.status==='available'?`<button class="btn btn-org btn-sm" onclick="assignJob('${t.id}')">Assign job</button>`:''}
+  </div>`;
+}
+function assignJob(truckId){
+  const j=JOBS.find(j=>j.status==='pending');
+  if(!j){alert('No pending jobs to assign.');return;}
+  alert(`Dispatching ${truckId} → ${j.id} (${j.customer})\n\nRedis SETNX lock set · Push notification sent · Waiting for driver accept…`);
+}
+function showAssignModal(){
+  const avail=TRUCKS.filter(t=>t.status==='available').map(t=>t.id).join(', ');
+  alert(`Available trucks: ${avail}\n\nUse "Assign job" button on a truck row, or the Job Queue tab to dispatch specific jobs.`);
+}
+let dispatchTick=0;
+function startDispatchLive(){
+  runnerInterval=setInterval(()=>{
+    // Animate ETAs
+    TRUCKS.forEach(t=>{
+      if(t.eta>0) t.eta=Math.max(0,t.eta-1);
+      // Drift truck position slightly
+      t.lat+=((Math.random()-.5)*.001);
+      t.lng+=((Math.random()-.5)*.001);
+    });
+    renderMapTrucks();
+    dispatchTick++;
+  },3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// JOBS
+// ═══════════════════════════════════════════════════════
+function jobs(){
+  $('content').innerHTML=`
+  <div class="sg sg4">
+    <div class="stat sam"><div class="s-label">Pending</div><div class="s-val" style="color:var(--amberText)">3</div></div>
+    <div class="stat sg2c"><div class="s-label">Active</div><div class="s-val" style="color:var(--greenText)">3</div></div>
+    <div class="stat so"><div class="s-label">Completed today</div><div class="s-val" style="color:var(--orangeText)">47</div></div>
+    <div class="stat sb"><div class="s-label">Revenue today</div><div class="s-val" style="color:var(--blueText);font-size:16px">$14.1k</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pending — needs dispatch</div>
+          <button class="btn btn-org btn-sm" onclick="autoDispatchAll()"><span class="spinner"></span> Auto-dispatch all</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;padding:10px" id="pending-jobs">
+          ${JOBS.filter(j=>j.status==='pending').map(jobCard).join('')}
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-header"><div class="card-title">Active</div></div>
+        <div style="display:flex;flex-direction:column;gap:7px;padding:10px">
+          ${JOBS.filter(j=>j.status==='active').map(jobCard).join('')}
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">New job</div></div>
+        <div class="card-body">
+          <div style="margin-bottom:9px"><label class="fl">Customer</label><input class="inp" placeholder="Name" id="nj-cust"></div>
+          <div style="margin-bottom:9px"><label class="fl">Pickup address</label><input class="inp" placeholder="e.g. IKEA, Emeryville" id="nj-pick"></div>
+          <div style="margin-bottom:9px"><label class="fl">Dropoff address</label><input class="inp" placeholder="e.g. 340 Brannan St" id="nj-drop"></div>
+          <div style="margin-bottom:9px"><label class="fl">Items</label><input class="inp" placeholder="e.g. Couch + 2 boxes" id="nj-items"></div>
+          <div style="margin-bottom:14px"><label class="fl">Partner</label>
+            <select class="inp" id="nj-partner"><option value="">Self-serve</option>${PARTNERS.map(p=>`<option>${p.name}</option>`).join('')}</select>
+          </div>
+          <button class="btn btn-org" style="width:100%" onclick="createJob()">Create job + dispatch</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-header"><div class="card-title">Completed today</div></div>
+        <table class="tbl">
+          <thead><tr><th>Job</th><th>Customer</th><th>Partner</th><th>Dist</th></tr></thead>
+          <tbody>
+          ${JOBS.filter(j=>j.status==='completed').map(j=>`
+          <tr><td style="font-family:var(--mono);font-size:10.5px">${j.id}</td><td style="font-size:11.5px">${j.customer}</td><td style="font-size:11px;color:var(--textMuted)">${j.partner||'—'}</td><td style="font-family:var(--mono)">${j.distance}mi</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+const st2=document.createElement('style');
+st2.textContent='.fl{font-size:10.5px;font-weight:700;color:var(--textMuted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:5px;margin-top:0}';
+document.head.appendChild(st2);
+function jobCard(j){
+  const priColor=j.priority==='high'?'var(--redText)':'var(--textDim)';
+  return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:11px 13px" id="jcard-${j.id}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div>
+        <span style="font-family:var(--mono);font-size:10.5px;color:var(--textDim)">${j.id}</span>
+        <span style="font-weight:700;font-size:12.5px;margin-left:7px">${j.customer}</span>
+        ${j.priority==='high'?'<span class="chip c-red" style="margin-left:5px;font-size:9px">HIGH</span>':''}
+      </div>
+      ${statusChip(j.status)}
+    </div>
+    <div style="font-size:11.5px;color:var(--textMuted);margin-bottom:5px">
+      📦 ${j.items}
+    </div>
+    <div style="font-size:11px;color:var(--textDim);margin-bottom:7px">
+      📍 ${j.pickup} → ${j.dropoff}
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:7px">
+        <span class="chip c-gray">${j.distance}mi</span>
+        <span class="chip c-gray">~${j.est_min}m</span>
+        ${j.partner?`<span class="chip c-teal">${j.partner}</span>`:''}
+      </div>
+      ${j.status==='pending'?`<button class="btn btn-org btn-sm" onclick="dispatchJob('${j.id}')">Dispatch</button>`:''}
+    </div>
+  </div>`;
+}
+function dispatchJob(id){
+  const j=JOBS.find(x=>x.id===id); if(!j) return;
+  const avail=TRUCKS.filter(t=>t.status==='available');
+  if(!avail.length){alert('No available trucks right now. All trucks are occupied.');return;}
+  const t=avail[0];
+  j.status='active';
+  const card=$(`jcard-${id}`);
+  if(card) card.style.border='1px solid var(--greenBorder)';
+  alert(`✅ Dispatched!\n\n${j.id} → ${t.id} (${t.driver})\nEstimated arrival: ${7+Math.floor(Math.random()*8)} min\n\nRedis lock acquired · Partner webhook fired · Customer notified`);
+}
+function autoDispatchAll(){
+  const pending=JOBS.filter(j=>j.status==='pending');
+  pending.forEach((j,i)=>setTimeout(()=>dispatchJob(j.id),i*600));
+}
+function createJob(){
+  const cust=$('nj-cust').value||'Anonymous';
+  const pick=$('nj-pick').value||'Unknown pickup';
+  const drop=$('nj-drop').value||'Unknown dropoff';
+  const items=$('nj-items').value||'Misc items';
+  const partner=$('nj-partner').value;
+  const id='J-'+Math.floor(Math.random()*900+2900);
+  alert(`✅ Job created: ${id}\n\nCustomer: ${cust}\nPickup: ${pick}\nDropoff: ${drop}\nItems: ${items}\n${partner?'Partner: '+partner:''}\n\nPostGIS proximity query running… dispatching nearest truck.`);
+}
+
+// ═══════════════════════════════════════════════════════
+// ROUTING — dispatch engine explainer
+// ═══════════════════════════════════════════════════════
+let algoStep=-1;
+function routing(){
+  $('content').innerHTML=`
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Dispatch Algorithm</div><span class="chip c-blue">PostGIS + Redis</span></div>
+        <div class="card-body">
+          <div style="font-size:11.5px;color:var(--textMuted);margin-bottom:14px">Step through how a job moves from request to confirmed dispatch — zero human in the loop.</div>
+          <div id="algo-steps">
+            ${DISPATCH_ALGO.map((s,i)=>`
+            <div id="astep-${i}" style="display:flex;gap:10px;padding:10px;border-radius:7px;border:1px solid var(--border);margin-bottom:7px;cursor:pointer;transition:all .15s;background:var(--bg3)" onclick="highlightStep(${i})">
+              <div style="width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:var(--textDim);font-family:var(--mono)">${i+1}</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:2px">${s.step}</div>
+                <div style="font-size:11px;color:var(--textMuted);line-height:1.6">${s.detail}</div>
+              </div>
+            </div>`).join('')}
+          </div>
+          <button class="btn btn-org" style="margin-top:4px;width:100%" onclick="runAlgoSim()">▶ Simulate dispatch</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header"><div class="card-title">Live simulation log</div><span id="algo-chip" class="chip c-gray">idle</span></div>
+        <div class="logbox" id="algo-log" style="height:230px">Ready. Hit "Simulate dispatch" to run.</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">PostGIS query</div></div>
+        <div class="logbox" style="height:160px;white-space:pre;font-size:10.5px;line-height:1.9"><span style="color:var(--blueText)">SELECT</span> t.id, t.driver_name,
+  <span style="color:var(--greenText)">ST_Distance</span>(
+    t.location::geography,
+    <span style="color:var(--amberText)">'POINT(-122.430 37.769)'</span>::geography
+  ) / 1609.34 AS distance_miles,
+  t.status, t.rating
+<span style="color:var(--blueText)">FROM</span> trucks t
+<span style="color:var(--blueText)">WHERE</span>
+  t.status = <span style="color:var(--amberText)">'available'</span>
+  <span style="color:var(--blueText)">AND</span> <span style="color:var(--greenText)">ST_DWithin</span>(
+    t.location::geography,
+    <span style="color:var(--amberText)">'POINT(-122.430 37.769)'</span>::geography,
+    8046.72  <span style="color:var(--textDim)">-- 5 miles in meters</span>
+  )
+<span style="color:var(--blueText)">ORDER BY</span> distance_miles <span style="color:var(--blueText)">ASC</span>
+<span style="color:var(--blueText)">LIMIT</span> 5;</div>
+      </div>
+    </div>
+  </div>`;
+}
+const ALGO_LOGS=[
+  ts=>`${ts} [dispatch] Incoming: J-2847 · pickup=37.769,-122.430 · dropoff=37.794,-122.413`,
+  ts=>`${ts} [postgis]  ST_DWithin query: 5mi radius · 2 trucks found`,
+  ts=>`${ts} [postgis]  T-22: 0.8mi · T-19: 1.4mi`,
+  ts=>`${ts} [score]    T-22 score=0.84 · T-19 score=0.71`,
+  ts=>`${ts} [redis]    SETNX truck:T-22:lock J-2847 EX 30 → OK`,
+  ts=>`${ts} [push]     APNs push → Priya L. (T-22) · waiting for accept…`,
+  ts=>`${ts} [accept]   T-22 accepted in 11s · lock promoted`,
+  ts=>`${ts} [db]       jobs SET status=active, truck_id=T-22 WHERE id=J-2847`,
+  ts=>`${ts} [webhook]  POST https://api.ikea.com/lugg/webhook 200 OK · 23ms`,
+  ts=>`${ts} [push]     Customer Dev P. notified · ETA 7min`,
+  ts=>`${ts} [dispatch] ✅ J-2847 fully dispatched in 14.2s`,
+];
+let algoRunning=false;
+function runAlgoSim(){
+  if(algoRunning) return; algoRunning=true;
+  const log=$('algo-log'), chip=$('algo-chip');
+  if(!log||!chip) return;
+  log.textContent=''; chip.textContent='running'; chip.className='chip c-orange';
+  let i=0;
+  DISPATCH_ALGO.forEach((_,idx)=>document.getElementById(`astep-${idx}`)?.style.setProperty('border-color','var(--border)'));
+  const t=setInterval(()=>{
+    if(i>=ALGO_LOGS.length){clearInterval(t);algoRunning=false;chip.textContent='done ✓';chip.className='chip c-green';return;}
+    const ts=new Date().toTimeString().slice(0,8);
+    const line=ALGO_LOGS[i](ts);
+    const col=line.includes('✅')?'var(--greenText)':line.includes('redis')||line.includes('SETNX')?'var(--purpleText)':line.includes('postgis')?'var(--blueText)':line.includes('webhook')?'var(--tealText)':line.includes('push')?'var(--amberText)':'var(--textMuted)';
+    const d=document.createElement('div');
+    d.innerHTML=`<span style="color:${col}">${line}</span>`;
+    log.appendChild(d); log.scrollTop=log.scrollHeight;
+    // Highlight step
+    const stepIdx=[0,1,1,2,3,4,5,5,5,5,5][i];
+    document.getElementById(`astep-${stepIdx}`)?.style.setProperty('border-color','var(--orange)');
+    document.getElementById(`astep-${stepIdx}`)?.style.setProperty('background','var(--orangeBg)');
+    i++;
+  },700);
+}
+function highlightStep(i){
+  DISPATCH_ALGO.forEach((_,idx)=>{
+    const el=document.getElementById(`astep-${idx}`);
+    if(el){el.style.borderColor=idx===i?'var(--orange)':'var(--border)';el.style.background=idx===i?'var(--orangeBg)':'var(--bg3)';}
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// API — GraphQL explorer
+// ═══════════════════════════════════════════════════════
+let selectedGql=0;
+function api(){
+  $('content').innerHTML=`
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">GraphQL Operations</div><span class="chip c-purple">4 operations</span></div>
+        <div>
+          ${GQL_QUERIES.map((q,i)=>`
+          <div class="api-entry" id="gql-${i}" onclick="selectGql(${i})" style="${i===0?'background:rgba(249,115,22,.05);border-left:2px solid var(--orange)':''}">
+            <span class="method ${q.type==='mutation'?'m-post':'m-get'}">${q.type==='subscription'?'SUB':q.type.toUpperCase().slice(0,3)}</span>
+            <div>
+              <div style="font-weight:700;font-size:12px;font-family:var(--mono)">${q.name}</div>
+              <div style="font-size:11px;color:var(--textMuted);margin-top:2px">${q.desc}</div>
+            </div>
+            <span class="chip c-green" style="margin-left:auto">${q.latency}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-header"><div class="card-title">Schema excerpt</div></div>
+        <div class="logbox" style="height:200px;white-space:pre;font-size:10px;line-height:1.85"><span style="color:var(--blueText)">type</span> <span style="color:var(--amberText)">Job</span> {
+  id: ID!
+  status: JobStatus!
+  customer: Customer!
+  pickup: Coordinates!
+  dropoff: Coordinates!
+  truck: Truck
+  partner: Partner
+  createdAt: DateTime!
+  eta: Int          <span style="color:var(--textDim)"># minutes, via PostGIS route</span>
+}
+
+<span style="color:var(--blueText)">type</span> <span style="color:var(--amberText)">Truck</span> {
+  id: ID!
+  driver: Driver!
+  location: Coordinates!   <span style="color:var(--textDim)"># PostGIS point</span>
+  status: TruckStatus!
+  rating: Float!
+}
+
+<span style="color:var(--blueText)">type</span> <span style="color:var(--amberText)">Subscription</span> {
+  jobFeed(jobId: ID!): JobEvent
+}</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title" id="gql-title">createJob — mutation</div>
+          <button class="btn btn-org btn-sm" onclick="runGql()">▶ Run</button>
+        </div>
+        <div style="padding:10px">
+          <div style="font-size:10px;font-weight:700;color:var(--textDim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Request</div>
+          <div class="logbox" style="height:160px;white-space:pre;font-size:10.5px;line-height:1.85" id="gql-req">
+<span style="color:var(--blueText)">mutation</span> <span style="color:var(--amberText)">CreateJob</span> {
+  createJob(input: {
+    pickupAddress: <span style="color:var(--greenText)">"2847 Market St, SF"</span>
+    dropoffAddress: <span style="color:var(--greenText)">"482 Dolores St, SF"</span>
+    items: <span style="color:var(--greenText)">"Sectional sofa + coffee table"</span>
+    partnerId: <span style="color:var(--greenText)">"ikea_sf"</span>
+  }) {
+    id status dispatchAttempted
+    nearestTruck { id driver distanceMiles etaMinutes }
+    pickupCoords { lat lng }
+  }
+}</div>
+        </div>
+        <div style="padding:0 10px 10px">
+          <div style="font-size:10px;font-weight:700;color:var(--textDim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Response <span id="gql-lat" class="chip c-gray" style="margin-left:4px"></span></div>
+          <div class="logbox" style="height:200px;white-space:pre;font-size:10.5px;overflow-y:auto" id="gql-resp">Hit ▶ Run to execute</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function selectGql(i){
+  selectedGql=i;
+  document.querySelectorAll('.api-entry').forEach((el,idx)=>{
+    el.style.background=idx===i?'rgba(249,115,22,.05)':'';
+    el.style.borderLeft=idx===i?'2px solid var(--orange)':'none';
+  });
+  const q=GQL_QUERIES[i];
+  if($('gql-title')) $('gql-title').textContent=`${q.name} — ${q.type}`;
+  if($('gql-resp')) $('gql-resp').textContent='Hit ▶ Run to execute';
+  if($('gql-lat')) $('gql-lat').textContent='';
+}
+function runGql(){
+  const q=GQL_QUERIES[selectedGql];
+  const resp=$('gql-resp'), lat=$('gql-lat');
+  if(!resp) return;
+  resp.textContent=''; lat.textContent=''; lat.className='chip c-gray';
+  let i=0;
+  const t=setInterval(()=>{
+    if(i>=q.resp.length){clearInterval(t);lat.textContent=q.latency;lat.className='chip c-green';return;}
+    resp.textContent+=q.resp[i++];
+    resp.scrollTop=resp.scrollHeight;
+  },10);
+}
+
+// ═══════════════════════════════════════════════════════
+// PARTNERS
+// ═══════════════════════════════════════════════════════
+function partners(){
+  $('content').innerHTML=`
+  <div class="sg sg4">
+    <div class="stat so"><div class="s-label">Partners</div><div class="s-val" style="color:var(--orangeText)">4</div></div>
+    <div class="stat sg2c"><div class="s-label">Jobs today</div><div class="s-val" style="color:var(--greenText)">${PARTNERS.reduce((a,p)=>a+p.jobs_today,0)}</div></div>
+    <div class="stat sb"><div class="s-label">Partner revenue</div><div class="s-val" style="color:var(--blueText);font-size:16px">$${(PARTNERS.reduce((a,p)=>a+p.revenue_today,0)/1000).toFixed(1)}k</div></div>
+    <div class="stat sp"><div class="s-label">Avg SLA</div><div class="s-val" style="color:var(--purpleText)">${(PARTNERS.reduce((a,p)=>a+p.sla_pct,0)/PARTNERS.length).toFixed(1)}%</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      ${PARTNERS.map(p=>`
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-header">
+          <div class="card-title">${p.name} <span class="chip c-green" style="margin-left:3px">active</span></div>
+          <span class="chip c-gray">${p.api_ver}</span>
+        </div>
+        <div class="card-body">
+          <div class="sg sg3" style="margin-bottom:10px">
+            <div class="stat sg2c" style="padding:9px 11px"><div class="s-label">Jobs</div><div class="s-val" style="font-size:17px;color:var(--greenText)">${p.jobs_today}</div></div>
+            <div class="stat so" style="padding:9px 11px"><div class="s-label">Revenue</div><div class="s-val" style="font-size:14px;color:var(--orangeText)">$${(p.revenue_today/1000).toFixed(1)}k</div></div>
+            <div class="stat sb" style="padding:9px 11px"><div class="s-label">SLA</div><div class="s-val" style="font-size:17px;color:var(--blueText)">${p.sla_pct}%</div></div>
+          </div>
+          <div class="mrow"><span class="ml">Avg ETA</span><span class="mv">${p.avg_eta}m</span></div>
+          <div class="mrow"><span class="ml">Webhook</span><span class="mv"><span class="chip c-green">✓ connected</span></span></div>
+          <div class="mrow" style="border:none"><span class="ml">API version</span><span class="mv">${p.api_ver}</span></div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button class="btn btn-ghost btn-sm" onclick="pingWebhook('${p.name}')">Test webhook</button>
+            <button class="btn btn-ghost btn-sm" onclick="alert('Opening ${p.name} API config…')">View config</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header"><div class="card-title">SLA performance</div></div>
+        <div class="card-body">
+          ${PARTNERS.map(p=>`
+          <div style="margin-bottom:11px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600">${p.name}</span>
+              <span style="font-family:var(--mono);color:${p.sla_pct>=99?'var(--greenText)':p.sla_pct>=97?'var(--amberText)':'var(--redText)'}">${p.sla_pct}%</span>
+            </div>
+            <div class="bar"><div class="bf" style="width:${p.sla_pct}%;background:${p.sla_pct>=99?'var(--green)':p.sla_pct>=97?'var(--amber)':'var(--red)'}"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Webhook event log</div></div>
+        <div class="logbox" id="wh-log" style="height:280px;font-size:10.5px">
+          <div><span style="color:var(--textDim)">12:08:14</span> <span style="color:var(--greenText)">[IKEA] POST /webhook → 200 OK · 23ms · job_dispatched J-2841</span></div>
+          <div><span style="color:var(--textDim)">12:07:51</span> <span style="color:var(--tealText)">[Pottery Barn] POST /webhook → 200 OK · 31ms · truck_arrived J-2843</span></div>
+          <div><span style="color:var(--textDim)">12:06:30</span> <span style="color:var(--purpleText)">[Restoration Hardware] POST /webhook → 200 OK · 19ms · job_completing J-2836</span></div>
+          <div><span style="color:var(--textDim)">12:04:11</span> <span style="color:var(--orangeText)">[Costco] POST /webhook → 200 OK · 28ms · job_created J-2846</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  startWebhookLog();
+}
+function pingWebhook(name){
+  const log=$('wh-log'); if(!log) return;
+  const ts=new Date().toTimeString().slice(0,8);
+  const ms=Math.floor(Math.random()*30+15);
+  const d=document.createElement('div');
+  d.innerHTML=`<span style="color:var(--textDim)">${ts}</span> <span style="color:var(--amberText)">[${name}] TEST ping → 200 OK · ${ms}ms · pong</span>`;
+  log.prepend(d);
+}
+let whInterval=null;
+function startWebhookLog(){
+  if(whInterval) clearInterval(whInterval);
+  whInterval=setInterval(()=>{
+    const log=$('wh-log'); if(!log) return;
+    const ts=new Date().toTimeString().slice(0,8);
+    const pnames=['IKEA','Costco','Pottery Barn','Restoration Hardware'];
+    const events=['job_dispatched','truck_arrived','job_completing','job_completed','truck_location_updated'];
+    const p=pnames[Math.floor(Math.random()*pnames.length)];
+    const ev=events[Math.floor(Math.random()*events.length)];
+    const ms=Math.floor(Math.random()*40+12);
+    const jid='J-'+Math.floor(Math.random()*50+2800);
+    const d=document.createElement('div');
+    d.innerHTML=`<span style="color:var(--textDim)">${ts}</span> <span style="color:var(--greenText)">[${p}] POST /webhook → 200 OK · ${ms}ms · ${ev} ${jid}</span>`;
+    log.prepend(d);
+    if(log.children.length>30) log.removeChild(log.lastChild);
+  },2200);
+}
+
+// ═══════════════════════════════════════════════════════
+// INFRA
+// ═══════════════════════════════════════════════════════
+let incResolved=false;
+function infra(){
+  $('content').innerHTML=`
+  <div class="sg sg4">
+    <div class="stat sr"><div class="s-label">Open incidents</div><div class="s-val" style="color:var(--redText)">1</div></div>
+    <div class="stat sg2c"><div class="s-label">Uptime (30d)</div><div class="s-val" style="color:var(--greenText)">99.94%</div></div>
+    <div class="stat so"><div class="s-label">P95 API latency</div><div class="s-val" style="color:var(--orangeText)">38ms</div></div>
+    <div class="stat sb"><div class="s-label">DB connections</div><div class="s-val" style="color:var(--blueText)">47/100</div></div>
+  </div>
+  <!-- Incident -->
+  <div class="card" style="border-color:var(--redBorder);margin-bottom:12px" id="incident-card">
+    <div class="card-header" style="border-color:var(--redBorder)">
+      <div class="card-title">🔴 INC-0049 — Elevated PostGIS query latency (P1)</div>
+      <span class="chip c-red" id="inc-status-chip">investigating</span>
+    </div>
+    <div class="card-body">
+      <div style="font-size:11.5px;color:var(--textMuted);margin-bottom:10px">ST_DWithin queries averaging 340ms (normally 11ms). Affecting dispatch ETA calculations. <strong style="color:var(--amberText)">Dispatch still operational</strong> — falling back to Redis cached locations.</div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:9.5px;font-weight:700;color:var(--textDim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Timeline</div>
+        ${[
+          {t:'12:03',e:'Alert fired — P95 PostGIS > 200ms threshold',c:'var(--redText)'},
+          {t:'12:05',e:'On-call engineer paged. Redis location cache enabled as fallback.',c:'var(--amberText)'},
+          {t:'12:07',e:'Root cause: missing index on trucks.location after migration 20241207_01.',c:'var(--orangeText)'},
+          {t:'12:09',e:'CREATE INDEX CONCURRENTLY running — ETA 4 min.',c:'var(--blueText)'},
+        ].map(r=>`<div class="tl-item"><div class="tl-dot" style="background:${r.c}"></div><div style="font-size:11.5px"><span style="font-family:var(--mono);font-size:10.5px;color:var(--textDim)">${r.t}</span> <span style="color:var(--textMuted)">${r.e}</span></div></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-green btn-sm" id="res-btn" onclick="resolveIncident()" ${incResolved?'disabled':''}>Mark resolved</button>
+        <button class="btn btn-ghost btn-sm" onclick="alert('Opening PagerDuty…')">View in PagerDuty</button>
+        <button class="btn btn-ghost btn-sm" onclick="alert('Running: CREATE INDEX CONCURRENTLY idx_trucks_location ON trucks USING GIST(location);\n\nProgress: 67%…')">Run fix</button>
+      </div>
+    </div>
+  </div>
+  <!-- Services -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Service health</div></div>
+      <table class="tbl">
+        <thead><tr><th>Service</th><th>Status</th><th>P50</th><th>P95</th><th>Errors/min</th></tr></thead>
+        <tbody>
+          ${[
+            {name:'Rails API',st:'degraded',p50:'28ms',p95:'340ms',err:'0.3'},
+            {name:'GraphQL layer',st:'healthy',p50:'12ms',p95:'38ms',err:'0'},
+            {name:'Redis (dispatch)',st:'healthy',p50:'1ms',p95:'4ms',err:'0'},
+            {name:'Postgres (primary)',st:'degraded',p50:'31ms',p95:'340ms',err:'0'},
+            {name:'Worker queue',st:'healthy',p50:'—',p95:'—',err:'0'},
+            {name:'Push notifications',st:'healthy',p50:'88ms',p95:'190ms',err:'0.1'},
+          ].map(s=>`<tr>
+            <td style="font-weight:600;font-size:12px">${s.name}</td>
+            <td>${s.st==='healthy'?'<span class="chip c-green">healthy</span>':'<span class="chip c-amber">degraded</span>'}</td>
+            <td style="font-family:var(--mono);font-size:11px">${s.p50}</td>
+            <td style="font-family:var(--mono);font-size:11px;color:${parseFloat(s.p95)>200?'var(--redText)':'var(--textMuted)'}">${s.p95}</td>
+            <td style="font-family:var(--mono);font-size:11px;color:${parseFloat(s.err)>0?'var(--amberText)':'var(--textDim)'}">${s.err}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Recent deploys</div></div>
+      <div class="card-body">
+        ${[
+          {sha:'a4f3e2c',msg:'Add PostGIS index for truck location',who:'JP',ago:'41m ago',status:'current'},
+          {sha:'b81d9fa',msg:'Increase Redis lock TTL 20s→30s',who:'Sam',ago:'2h ago',status:'ok'},
+          {sha:'c294e11',msg:'GraphQL subscription reconnect logic',who:'JP',ago:'4h ago',status:'ok'},
+          {sha:'d7f0b22',msg:'Partner webhook retry with backoff',who:'Alex',ago:'yesterday',status:'ok'},
+        ].map(d=>`<div class="tl-item">
+          <div class="tl-dot" style="background:${d.status==='current'?'var(--amberText)':'var(--greenText)'}"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <span style="font-family:var(--mono);font-size:10.5px;color:var(--textDim)">${d.sha}</span>
+              <span style="font-size:12px;font-weight:600">${d.msg}</span>
+              ${d.status==='current'?'<span class="chip c-amber">current</span>':''}
+            </div>
+            <div style="font-size:11px;color:var(--textDim)">${d.who} · ${d.ago}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function resolveIncident(){
+  incResolved=true;
+  const chip=$('inc-status-chip'),btn=$('res-btn');
+  if(chip){chip.textContent='resolved ✓';chip.className='chip c-green';}
+  if(btn){btn.disabled=true;}
+  const card=$('incident-card');
+  if(card){card.style.borderColor='var(--greenBorder)';}
+}
+
+// ═══════════════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════════════
+function analytics(){
+  $('content').innerHTML=`
+  <div class="sg sg5">
+    <div class="stat so"><div class="s-label">Jobs today</div><div class="s-val" style="color:var(--orangeText)">53</div><div class="s-delta du">↑ 12% vs last Fri</div></div>
+    <div class="stat sg2c"><div class="s-label">Revenue</div><div class="s-val" style="color:var(--greenText);font-size:16px">$14.1k</div><div class="s-delta du">↑ 8%</div></div>
+    <div class="stat sb"><div class="s-label">Avg job value</div><div class="s-val" style="color:var(--blueText);font-size:16px">$266</div></div>
+    <div class="stat sp"><div class="s-label">Dispatch rate</div><div class="s-val" style="color:var(--purpleText)">94%</div><div class="s-delta">accepted in &lt;30s</div></div>
+    <div class="stat sam"><div class="s-label">Avg rating</div><div class="s-val" style="color:var(--amberText)">4.82</div><div class="s-delta">⭐ driver NPS</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header"><div class="card-title">Jobs per hour (today)</div></div>
+        <div class="card-body">
+          <canvas id="ac-jobs" width="380" height="110"></canvas>
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--textDim);margin-top:4px"><span>8am</span><span>12pm</span><span>4pm</span><span>8pm</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Jobs by partner</div></div>
+        <div class="card-body">
+          ${PARTNERS.map(p=>`
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+              <span style="font-weight:600">${p.name}</span>
+              <span style="font-family:var(--mono);color:var(--orangeText)">${p.jobs_today} jobs · $${(p.revenue_today/1000).toFixed(1)}k</span>
+            </div>
+            <div class="bar"><div class="bf" style="width:${(p.jobs_today/72)*100}%;background:var(--orange)"></div></div>
+          </div>`).join('')}
+          <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+              <span style="font-weight:600;color:var(--textMuted)">Self-serve (Craigslist / other)</span>
+              <span style="font-family:var(--mono);color:var(--textMuted)">53 jobs</span>
+            </div>
+            <div class="bar"><div class="bf" style="width:${(53/172)*100}%;background:var(--bg5)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header"><div class="card-title">Dispatch performance</div></div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-around;text-align:center;padding:10px 0 14px">
+            ${ring(94,'var(--orange)',70,7)}
+            ${ring(98.2,'var(--green)',70,7)}
+            ${ring(4.82/5*100,'var(--purple)',70,7)}
+          </div>
+          <div style="display:flex;justify-content:space-around;font-size:11px;color:var(--textMuted)">
+            <span>Dispatch rate</span><span>SLA %</span><span>Driver rating</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Top zones (SF)</div></div>
+        <div class="card-body">
+          ${[
+            {zone:'SoMa / Mission',jobs:18,pct:34},
+            {zone:'Marina / Pacific Heights',jobs:11,pct:21},
+            {zone:'Castro / Noe Valley',jobs:9,pct:17},
+            {zone:'Richmond / Sunset',jobs:7,pct:13},
+            {zone:'Other SF',jobs:8,pct:15},
+          ].map(z=>`<div style="margin-bottom:9px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+              <span style="font-weight:600">${z.zone}</span>
+              <span style="font-family:var(--mono);color:var(--textMuted)">${z.jobs}</span>
+            </div>
+            <div class="bar"><div class="bf" style="width:${z.pct}%;background:var(--blue)"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(drawAnalyticsChart,50);
+}
+function drawAnalyticsChart(){
+  const cv=$('ac-jobs'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const data=[2,3,5,8,7,9,11,8,6,7,9,10,8,7,5,4]; // 8am–midnight, every 1h (16 pts shown)
+  const w=cv.width,h=cv.height;
+  const mx=Math.max(...data)+1,mn=0,rng=mx-mn;
+  const pad={l:8,r:8,t:8,b:8};
+  ctx.clearRect(0,0,w,h);
+  const pts=data.map((v,i)=>({x:pad.l+(i/(data.length-1))*(w-pad.l-pad.r),y:h-pad.b-((v-mn)/rng)*(h-pad.t-pad.b)}));
+  // Fill
+  const gr=ctx.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'rgba(249,115,22,.35)'); gr.addColorStop(1,'rgba(249,115,22,.0)');
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,h-pad.b); ctx.lineTo(pts[0].x,h-pad.b);
+  ctx.fillStyle=gr; ctx.fill();
+  // Line
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle='var(--orange)'; ctx.lineWidth=2; ctx.stroke();
+  // Dots
+  pts.forEach((p,i)=>{
+    ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fillStyle=i===pts.length-3?'var(--orange)':'transparent';
+    ctx.strokeStyle='var(--orange)'; ctx.lineWidth=1.5; ctx.fill(); ctx.stroke();
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+dispatch();
+</script>
+</body>
+</html>
